@@ -133,6 +133,11 @@
     var say = lv.ls.lines.map(function (l) { return l.replace(/^[A-Z]: /, ''); }).join(' ');
     return lv.ls.q.map(function (s) { var p = s.split('|'), x = optsWith(p[1], p.slice(2), rnd); return { t: 'mcq', k: 'Hören', audio: say, q: p[0], o: x.o, a: x.a, exp: 'Richtig: ' + p[1] }; });
   }
+  /* extra questions of the extended course: second reading, second dialogue, grammar drills */
+  function mcqFrom(str, rnd, base) { var p = str.split('|'), x = optsWith(p[1], p.slice(2), rnd); base.q = p[0]; base.o = x.o; base.a = x.a; base.exp = 'Richtig: ' + p[1]; return base; }
+  function extraRead(lv, rnd) { return lv.rd2 ? lv.rd2.q.map(function (s) { return mcqFrom(s, rnd, { t: 'mcq', k: 'Lesen', text: lv.rd2.text }); }) : []; }
+  function extraListen(lv, rnd) { if (!lv.ls2) return []; var say = lv.ls2.lines.map(function (l) { return l.replace(/^[A-Z]: /, ''); }).join(' '); return lv.ls2.q.map(function (s) { return mcqFrom(s, rnd, { t: 'mcq', k: 'Hören', audio: say }); }); }
+  function drills(lv) { return (lv.dr || []).map(function (d) { var c = {}; for (var k in d) c[k] = d[k]; return c; }); }
   function wordQuestions(lvWords, pool, rnd) {
     var out = [];
     lvWords.forEach(function (w) {
@@ -147,7 +152,7 @@
   function makeLevelTest(content, parsed, n, rnd) {
     rnd = rnd || Math.random;
     var lv = content.LEVELS[n - 1], lvWords = parsed.words.filter(function (w) { return w.level === n; });
-    var core = readQs(lv, rnd).slice(0, 2).concat(listenQs(lv, rnd).slice(0, 2));
+    var core = readQs(lv, rnd).slice(0, 1).concat(extraRead(lv, rnd).slice(0, 1), listenQs(lv, rnd).slice(0, 1), extraListen(lv, rnd).slice(0, 1), shuffle(drills(lv), rnd).slice(0, 4));
     var wq = shuffle(wordQuestions(lvWords, parsed.words, rnd), rnd), pick6 = [], kinds = {};
     wq.forEach(function (q) { var key = q.t + q.k; if (pick6.length < 6 && (kinds[key] || 0) < 2) { pick6.push(q); kinds[key] = (kinds[key] || 0) + 1; } });
     wq.forEach(function (q) { if (pick6.length < 6 && pick6.indexOf(q) < 0) pick6.push(q); });
@@ -155,7 +160,7 @@
   }
   function levelPool(content, parsed, n, rnd) {
     var lv = content.LEVELS[n - 1], lvWords = parsed.words.filter(function (w) { return w.level === n; });
-    return { rl: shuffle(readQs(lv, rnd).concat(listenQs(lv, rnd)), rnd), wq: shuffle(wordQuestions(lvWords, parsed.words, rnd), rnd) };
+    return { rl: shuffle(readQs(lv, rnd).concat(listenQs(lv, rnd), extraRead(lv, rnd), extraListen(lv, rnd)), rnd), wq: shuffle(wordQuestions(lvWords, parsed.words, rnd).concat(drills(lv)), rnd) };
   }
   function makeStageExam(content, parsed, stageIdx0, rnd) {
     rnd = rnd || Math.random;
@@ -204,15 +209,16 @@
 
   // ---------- placement ----------
   function scorePlacement(questions, answers) {
-    var band = [0, 0, 0, 0, 0, 0], skills = {};
+    var size = Math.max(1, Math.round(questions.length / 6)), band = [0, 0, 0, 0, 0, 0], skills = {};
+    var full = Math.ceil(size * 0.75), part = Math.ceil(size * 0.55);
     questions.forEach(function (q, i) {
       var ok = answers[i] !== undefined && answers[i] !== null && checkAnswer(q, answers[i]);
-      if (ok) band[Math.floor(i / 5)]++;
+      if (ok) band[Math.min(5, Math.floor(i / size))]++;
       var s = skills[q.k] || (skills[q.k] = { ok: 0, n: 0 }); s.n++; if (ok) s.ok++;
     });
-    var k = 0; while (k < 6 && band[k] >= 4) k++;
-    var start = k >= 6 ? 30 : k === 0 ? (band[0] >= 3 ? 3 : 1) : Math.min(30, 5 * k + 1 + (band[k] >= 3 ? 1 : 0));
-    return { band: band, skills: skills, start: start, total: band.reduce(function (a, b) { return a + b; }, 0) };
+    var k = 0; while (k < 6 && band[k] >= full) k++;
+    var start = k >= 6 ? 30 : k === 0 ? (band[0] >= part ? 3 : 1) : Math.min(30, 5 * k + 1 + (band[k] >= part ? 1 : 0));
+    return { band: band, skills: skills, start: start, total: band.reduce(function (a, b) { return a + b; }, 0), size: size, n: questions.length };
   }
 
   // ---------- progress / unlocking ----------
@@ -252,6 +258,6 @@
   var api = { ART: ART, STAGES: STAGES, RANGES: RANGES, stageIdx: stageIdx, isStageEnd: isStageEnd, makeFinalExam: makeFinalExam, mulberry: mulberry, shuffle: shuffle, pick: pick, norm: norm, normExact: normExact, stageOf: stageOf,
     parseWord: parseWord, parseAll: parseAll, conjugate: conjugate, allForms: allForms, makeLevelTest: makeLevelTest, makeStageExam: makeStageExam,
     checkAnswer: checkAnswer, scorePlacement: scorePlacement, emptyProgress: emptyProgress, isUnlocked: isUnlocked, applyPlacement: applyPlacement,
-    currentLevel: currentLevel, prepareQ: prepareQ, wordQuestions: wordQuestions, qDeEn: qDeEn, qEnDe: qEnDe, qArticle: qArticle, qType: qType, pdfFromJpeg: pdfFromJpeg, readQs: readQs, listenQs: listenQs, optsWith: optsWith };
+    currentLevel: currentLevel, prepareQ: prepareQ, wordQuestions: wordQuestions, qDeEn: qDeEn, qEnDe: qEnDe, qArticle: qArticle, qType: qType, pdfFromJpeg: pdfFromJpeg, readQs: readQs, extraRead: extraRead, extraListen: extraListen, drills: drills, listenQs: listenQs, optsWith: optsWith };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.LGCore = api;
 })(typeof window !== 'undefined' ? window : globalThis);

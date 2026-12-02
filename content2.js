@@ -1,0 +1,1 @@
+/* extended course content – generated */

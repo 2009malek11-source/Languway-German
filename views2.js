@@ -109,7 +109,7 @@
   };
   function startTest(n) {
     var lv = D.LEVELS[n - 1], box = LG.$('#tbox');
-    box.innerHTML = '<div class="qbox result"><h2>Stufentest ' + n + '</h2><p>' + esc(lv.t) + '</p><p class="muted">10 Fragen zu Wortschatz, Grammatik, Lesen, Hören und Satzbau. Zum Bestehen brauchst du mindestens <b>' + LG.needed(10) + ' richtige Antworten (75 %)</b>.</p><button class="btn" id="go">Test starten</button></div>';
+    box.innerHTML = '<div class="qbox result"><h2>Stufentest ' + n + '</h2><p>' + esc(lv.t) + '</p><p class="muted">' + C.makeLevelTest(D, P, n, Math.random).length + ' Fragen zu Wortschatz, Grammatik, Lesen, Hören und Satzbau. Zum Bestehen brauchst du mindestens <b>' + LG.needed(C.makeLevelTest(D, P, n, Math.random).length) + ' richtige Antworten (75 %)</b>.</p><button class="btn" id="go">Test starten</button></div>';
     LG.$('#go', box).onclick = function () {
       var qs = C.makeLevelTest(D, P, n, Math.random).map(function (q) { return C.prepareQ(q); });
       LG.quiz({ root: box, qs: qs, feedback: true, title: 'Stufentest ' + n, finish: function (res) {
@@ -154,7 +154,7 @@
   };
   function intro() {
     var box = LG.$('#pbox');
-    box.innerHTML = '<div class="qbox result"><h2>Einstufungstest</h2><p><b>30 Fragen</b> zeigen dir, wo du anfängst. Weißt du etwas nicht, wähle „Weiß nicht“. Ohne Vorkenntnisse startest du bei Stufe 1 mit Buchstaben und Zahlen. Schalte den Ton für die Hörfragen ein.</p><button class="btn" id="go">Test starten</button></div>';
+    box.innerHTML = '<div class="qbox result"><h2>Einstufungstest</h2><p><b>' + D.PLACEMENT.length + ' Fragen</b> zeigen dir, wo du anfängst. Weißt du etwas nicht, wähle „Weiß nicht“. Ohne Vorkenntnisse startest du bei Stufe 1 mit Buchstaben und Zahlen. Schalte den Ton für die Hörfragen ein.</p><button class="btn" id="go">Test starten</button></div>';
     LG.$('#go', box).onclick = function () {
       var qs = D.PLACEMENT.map(function (q) { return C.prepareQ(q); });
       LG.quiz({ root: box, qs: qs, feedback: false, skip: true, title: 'Einstufungstest', finish: function (res) { result(qs, res.answers); } });
@@ -165,13 +165,13 @@
     var skills = Object.keys(r.skills).map(function (k) { var s = r.skills[k], p = Math.round(s.ok / s.n * 100); return '<div class="skillrow"><span>' + esc(k) + '</span><div class="bar"><i style="width:' + p + '%"></i></div><b>' + p + ' %</b></div>'; }).join('');
     var sorted = Object.keys(r.skills).map(function (k) { return [k, r.skills[k].ok / r.skills[k].n]; }).sort(function (a, b) { return b[1] - a[1]; });
     var strong = sorted.filter(function (x) { return x[1] >= .6; }).slice(0, 2).map(function (x) { return x[0]; }), weak = sorted.filter(function (x) { return x[1] < .6; }).slice(-2).map(function (x) { return x[0]; });
-    var bands = r.band.map(function (b, k) { return '<div class="resrow"><span>' + names[k] + '</span><b>' + b + ' / 5</b></div>'; }).join('');
-    box.innerHTML = '<div class="qbox result"><h2>Dein Ergebnis</h2><div class="ring" style="--p:' + Math.round(r.total / 30 * 100) + '"><div>' + r.total + '/30</div></div><p>Dein Startpunkt: <b>Stufe ' + n + ' · ' + lv.c + '</b><br><span class="muted">' + esc(lv.t) + '</span></p>' +
+    var bands = r.band.map(function (b, k) { return '<div class="resrow"><span>' + names[k] + '</span><b>' + b + ' / ' + r.size + '</b></div>'; }).join('');
+    box.innerHTML = '<div class="qbox result"><h2>Dein Ergebnis</h2><div class="ring" style="--p:' + Math.round(r.total / r.n * 100) + '"><div>' + r.total + '/30</div></div><p>Dein Startpunkt: <b>Stufe ' + n + ' · ' + lv.c + '</b><br><span class="muted">' + esc(lv.t) + '</span></p>' +
       (n > 1 ? '<p class="note">Die Stufen 1–' + (n - 1) + ' gelten durch den Test als übersprungen. Du kannst sie jederzeit im Bereich „Lernen“ wiederholen.</p>' : '<p class="note">Du beginnst ganz am Anfang – genau richtig.</p>') +
       '<h3 style="text-align:left">Fertigkeiten</h3>' + skills + '<h3 style="text-align:left;margin-top:14px">Niveaus</h3>' + bands +
       '<p style="margin-top:14px;text-align:left">' + (strong.length ? '<b>Stärken:</b> ' + esc(strong.join(', ')) + '. ' : '') + (weak.length ? '<b>Du solltest üben:</b> ' + esc(weak.join(', ')) + '.' : 'Du hast keine auffälligen Schwächen.') + '</p><button class="btn" id="begin">Mit Stufe ' + n + ' beginnen ›</button></div>';
     LG.$('#begin', box).onclick = function () {
-      C.applyPlacement(LG.pg, n); LG.pg.tests.push({ kind: 'placement', level: n, score: r.total, total: 30, pct: Math.round(r.total / 30 * 100), ts: Date.now() }); LG.save(true); LG.confetti(); LG.go('/');
+      C.applyPlacement(LG.pg, n); LG.pg.tests.push({ kind: 'placement', level: n, score: r.total, total: r.n, pct: Math.round(r.total / r.n * 100), ts: Date.now() }); LG.save(true); LG.confetti(); LG.go('/');
     };
   }
 })();

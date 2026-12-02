@@ -1,0 +1,7 @@
+/* TEAM */
+Project: Languway German (Languway Series)
+Site: https://2009malek11-source.github.io/Languway-German/
+
+/* SITE */
+Last update: 2026/12/01
+Standards: HTML5, CSS3, ES5, PWA

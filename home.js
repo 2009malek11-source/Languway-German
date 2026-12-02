@@ -15,14 +15,8 @@
   }
   function load() {
     if (fetching || !window.fetch || navigator.onLine === false) return; var need = SCENES.filter(function (t) { return cache[t] === undefined; }); if (!need.length) return; fetching = true;
-    fetch('https://en.wikipedia.org/w/api.php?action=query&prop=pageimages&piprop=thumbnail&pithumbsize=1000&redirects=1&format=json&origin=*&titles=' + encodeURIComponent(need.join('|')), { credentials: 'omit' })
-      .then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
-        if (!j || !j.query) return; var q = j.query, to = {}, by = {};
-        (q.normalized || []).forEach(function (x) { to[x.from] = x.to; }); (q.redirects || []).forEach(function (x) { to[x.from] = x.to; });
-        Object.keys(q.pages || {}).forEach(function (k) { var p = q.pages[k]; by[p.title] = p.thumbnail && /^https:\/\/upload\.wikimedia\.org\//.test(p.thumbnail.source) ? p.thumbnail.source : 0; });
-        need.forEach(function (t) { var f = t; for (var i = 0; i < 3 && to[f]; i++) f = to[f]; if (by[f] !== undefined) cache[t] = by[f]; });
-        try { localStorage.setItem(SK, JSON.stringify(cache)); } catch (e) { /* storage blocked */ }
-      }).catch(function () { /* offline: artwork stays */ }).then(function () { fetching = false; hydrate(); });
+    LG.photos(need, 1000, function (t, u) { cache[t] = u; try { localStorage.setItem(SK, JSON.stringify(cache)); } catch (e) { /* storage blocked */ } })
+      .catch(function () { /* offline: artwork stays */ }).then(function () { fetching = false; hydrate(); });
   }
   var PH = ['scene1.jpg', 'scene2.jpg', 'scene3.jpg', 'scene4.jpg'];
   function scenic(i, cls) { var u = cls === 'lc__img' ? PH[i % PH.length] : 'hero.jpg'; return '<div class="' + cls + ' has" role="img" aria-label="Foto" style="background-image:url(' + u + ')"></div>'; }

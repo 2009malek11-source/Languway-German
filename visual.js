@@ -47,16 +47,7 @@
     if (fetching || !window.fetch || navigator.onLine === false) return;
     var all = Object.keys(WT).map(function (k) { return WT[k]; }).filter(function (t, i, a) { return a.indexOf(t) === i && cache[t] === undefined; });
     if (!all.length) return; fetching = true;
-    var jobs = []; for (var i = 0; i < all.length; i += 50) jobs.push(all.slice(i, i + 50));
-    Promise.all(jobs.map(function (ts) {
-      var url = 'https://en.wikipedia.org/w/api.php?action=query&prop=pageimages&piprop=thumbnail&pithumbsize=360&redirects=1&format=json&origin=*&titles=' + encodeURIComponent(ts.join('|'));
-      return fetch(url, { credentials: 'omit' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
-        if (!j || !j.query) return; var q = j.query, to = {};
-        (q.normalized || []).forEach(function (n) { to[n.from] = n.to; }); (q.redirects || []).forEach(function (n) { to[n.from] = n.to; });
-        var byTitle = {}; Object.keys(q.pages || {}).forEach(function (k) { var p = q.pages[k]; byTitle[p.title] = p.thumbnail && /^https:\/\/upload\.wikimedia\.org\//.test(p.thumbnail.source) ? p.thumbnail.source : 0; });
-        ts.forEach(function (t) { var f = t; for (var n = 0; n < 3 && to[f]; n++) f = to[f]; if (byTitle[f] !== undefined) cache[t] = byTitle[f]; });
-      }).catch(function () { /* offline: keep emoji */ });
-    })).then(function () { fetching = false; saveCache(); hydrate(); });
+    LG.photos(all, 360, function (t, u) { cache[t] = u; }).catch(function () { /* keep symbols */ }).then(function () { fetching = false; saveCache(); hydrate(); });
   }
   LG.picInit = function () {
     var root = document.getElementById('root'); if (!root || !window.MutationObserver) return;
