@@ -313,12 +313,14 @@
 
   /* ---------- router + shell ---------- */
   var ROUTES = [
-    [/^\/$/, 'home'], [/^\/auth\/(login|signup)$/, 'auth'], [/^\/verify\/([A-Za-z0-9_.~-]+)$/, 'verify'], [/^\/placement$/, 'placement'], [/^\/welcome$/, 'welcome'],
+    [/^\/$/, 'home'], [/^\/auth\/(login|signup)$/, 'auth'], [/^\/verify\/([A-Za-z0-9_.~-]+)$/, 'verify'], [/^\/placement$/, 'placement'], [/^\/welcome$/, 'welcome'], [/^\/plan$/, 'plan'], [/^\/consent$/, 'consent'], [/^\/dictation$/, 'dictation'],
     [/^\/levels$/, 'levels'], [/^\/progress$/, 'progress'], [/^\/tests$/, 'tests'], [/^\/help$/, 'help'], [/^\/level\/(\d+)\/words\/([a-z]+)$/, 'lessonWords'], [/^\/level\/(\d+)$/, 'lesson'], [/^\/test\/(\d+)$/, 'levelTest'], [/^\/exam\/([1-7]|final)$/, 'stageExam'],
     [/^\/translator$/, 'translator'], [/^\/wordbook$/, 'wordbook'], [/^\/review$/, 'review'], [/^\/profile$/, 'profile'], [/^\/settings(?:\/([a-z]+))?$/, 'settings'], [/^\/certificates$/, 'certificates'], [/^\/certificate\/([A-Za-z0-9]+)$/, 'certificate'], [/^\/tutor$/, 'tutor'], [/^\/game$/, 'game']
   ];
-  var PUBLIC = { home: 1, auth: 1, verify: 1 };
+  var PUBLIC = { home: 1, auth: 1, verify: 1, consent: 1 };
   LG.curRoute = null;
+  /* shimmer placeholder shown while a page is still being prepared */
+  LG.skeleton = function () { return '<div class="skel" role="status" aria-live="polite" aria-label="Lädt"><div class="shim sk-h"></div><div class="shim sk-l"></div><div class="skel__g"><div class="shim sk-c"></div><div class="shim sk-c"></div><div class="shim sk-c"></div></div><div class="shim sk-l w60"></div></div>'; };
   LG.route = function () {
     LG.stopSpeak(); if (LG.cleanup) { try { LG.cleanup(); } catch (e) {} LG.cleanup = null; }
     var path = (location.hash || '#/').slice(1).split('?')[0] || '/', q = (location.hash.split('?')[1]) || '';
@@ -332,10 +334,11 @@
     if (logged && !LG.pg.placementDone && NEEDS_LEVEL[name]) return LG.go('/placement');
     LG.curRoute = { name: name, params: params, path: path, q: new URLSearchParams(q) };
     var v = LG.views[name]; if (!v) return;
-    Promise.resolve(v(params, LG.curRoute.q)).then(function (view) { if (!view || LG.curRoute.path !== path) return; LG.render(view, name); window.scrollTo(0, 0); });
+    var sk = setTimeout(function () { var r = LG.$('#root'); if (r && LG.curRoute && LG.curRoute.path === path && !r.querySelector('.view,.main,main')) r.innerHTML = LG.skeleton(); }, 180);
+    Promise.resolve(v(params, LG.curRoute.q)).then(function (view) { clearTimeout(sk); if (!view || LG.curRoute.path !== path) return; LG.render(view, name); window.scrollTo(0, 0); });
   };
   /* sidebar (desktop / tablet) and bottom bar (phone) */
-  var NAV = [['/', 'home', 'Start'], ['/progress', 'trend', 'Mein Fortschritt'], ['/levels', 'book', 'Lektionen'], ['/translator', 'globe', 'Übersetzer'], ['/wordbook', 'list', 'Wörterbuch'], ['/review', 'refresh', 'Wiederholen'], ['/tests', 'clipboard', 'Prüfungen'], ['/game', 'pad', 'Spiele'], ['/tutor', 'spark', 'KI-Tutor'], ['/settings', 'settings', 'Einstellungen'], ['/help', 'help', 'Hilfe']];
+  var NAV = [['/', 'home', 'Start'], ['/progress', 'trend', 'Mein Fortschritt'], ['/levels', 'book', 'Lektionen'], ['/translator', 'globe', 'Übersetzer'], ['/wordbook', 'list', 'Wörterbuch'], ['/review', 'refresh', 'Wiederholen'], ['/plan', 'target', 'Lernplan'], ['/dictation', 'speaker', 'Diktat'], ['/tests', 'clipboard', 'Prüfungen'], ['/game', 'pad', 'Spiele'], ['/tutor', 'spark', 'KI-Tutor'], ['/settings', 'settings', 'Einstellungen'], ['/help', 'help', 'Hilfe']];
   var BOTTOM = [['/', 'home', 'Start'], ['/levels', 'cap', 'Lernen'], ['/progress', 'chart', 'Fortschritt'], ['/profile', 'user', 'Profil']];
   function isOn(p, cur) { return p === '/' ? cur === '/' : cur.indexOf(p) === 0 || (p === '/levels' && /^\/(level|test|exam)\b/.test(cur)) || (p === '/tests' && /^\/(test|exam)\b/.test(cur)) || (p === '/settings' && /^\/help\b/.test(cur) === false && cur.indexOf('/settings') === 0); }
   LG.notifs = function () {

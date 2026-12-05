@@ -110,8 +110,9 @@
         '<div class="setrow"><div><b>Passwort ändern</b></div><button class="btn sm soft" data-act="chpw">Ändern</button></div>' +
         '<div class="setrow"><div><b>Fortschritt zurücksetzen</b><div class="muted" style="font-size:13px">Beginnt den Kurs neu mit dem Einstufungstest. Bereits ausgestellte Zertifikate bleiben gültig.</div></div><button class="btn sm danger" data-act="resetpg">Zurücksetzen</button></div>' +
         '<div class="setrow"><div><b>Konto löschen</b><div class="muted" style="font-size:13px">Löscht dein Konto und deinen gesamten Fortschritt endgültig.</div></div><button class="btn sm danger" data-act="delacc">Löschen</button></div>') +
+      (LG.centralSec ? LG.centralSec(sec) : '') +
       sec('about', 'info', 'Über die App', 'Version, Datenschutz, Hilfe',
-        '<p><b>Languway German</b> · Part of the Languway Series<br><span class="muted">Version 2.0 · 30 Stufen von Pre-A1 bis C2</span></p><p class="muted" style="font-size:14px">Datenschutz: Dein Konto und dein Fortschritt werden verschlüsselt übertragen und in deiner Languway-Datenbank gespeichert (Passwörter nur als Hash). Keine Werbung, kein Tracking. Nur wenn du den KI-Tutor mit deinem Schlüssel nutzt, wird deine Frage an Anthropic gesendet.</p><p class="muted" style="font-size:14px">Die Zertifikate sind Teilnahmezertifikate dieser Lern-App und kein offizieller Nachweis (Goethe, TestDaF, telc).</p>');
+        '<p><b>Languway German</b> · Part of the Languway Series<br><span class="muted">Version 2.0 · 30 Stufen von Pre-A1 bis C2</span></p><p class="muted" style="font-size:14px">Datenschutz: Dein Konto und dein Fortschritt werden verschlüsselt übertragen und in deiner Languway-Datenbank gespeichert (Passwörter nur als Hash). Keine Werbung. Eine anonyme, zusammengefasste Statistik (ohne Namen) kannst du unter „Datenschutz und Zentrale“ ausschalten. Nur wenn du den KI-Tutor mit deinem Schlüssel nutzt, wird deine Frage an Anthropic gesendet.</p><p class="muted" style="font-size:14px">Die Zertifikate sind Teilnahmezertifikate dieser Lern-App und kein offizieller Nachweis (Goethe, TestDaF, telc).</p>');
     var head = 'Einstellungen', m = html.match(new RegExp('id="acc-' + curSec + '" data-title="([^"]*)"'));
     if (curSec && m) head = m[1].replace(/&amp;/g, '&');
     var grid = curSec && m ? '' : '<p class="muted">Wähle einen Bereich. Jeder Bereich öffnet sich auf einer eigenen Seite.</p><div class="scards">' + cards.join('') + '<a class="scard" href="#/help"><span class="scard__ic">' + ic('help') + '</span><span class="scard__t"><b>Funktionen und Anleitung</b><small>Alle Funktionen ausführlich erklärt</small></span>' + ic('forward') + '</a></div>';
@@ -119,6 +120,7 @@
   };
 
   function mount(root) {
+    if (LG.centralMount) LG.centralMount(root);
     var fs = LG.$('#s-fs', root); fs.value = S.fontSize; fs.onchange = function () { LG.setSetting('fontSize', fs.value); applyLook(); };
     bindSwitch(root, 's-sfx', 'sfx'); bindSwitch(root, 's-anext', 'autoNext'); bindSwitch(root, 's-aspk', 'autoSpeak');
     bindSwitch(root, 's-calm', 'calm', 'Animationen reduziert.', 'Animationen an.', applyLook);

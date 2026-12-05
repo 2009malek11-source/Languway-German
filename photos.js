@@ -34,6 +34,7 @@
       var rest = [];
       titles.forEach(function (t) { if (m[t]) cb(t, m[t]); else rest.push(t); });
       if (!rest.length || navigator.onLine === false) return;
+      if (!(LG.consent && LG.consent.allow('media'))) return; /* external photos only after consent */
       var jobs = []; for (var i = 0; i < rest.length; i += 50) jobs.push(rest.slice(i, i + 50));
       return Promise.all(jobs.map(function (ts) {
         var p = usable('wp') ? wikipedia(ts, size).then(function (o) { down.wp = 0; Object.keys(o).forEach(function (t) { cb(t, o[t]); }); }) : Promise.reject(new Error('down'));

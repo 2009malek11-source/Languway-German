@@ -184,13 +184,15 @@
     var opts = '<option value="">–</option>' + ALLLANGS.filter(function (l) { return l[0] !== 'other'; }).map(function (l) { return '<option value="' + l[0] + '"' + (nat === l[0] ? ' selected' : '') + '>' + l[1] + '</option>'; }).join('') + '<option value="other">Andere · Other</option>';
     return Promise.resolve({
       title: 'Willkommen', heading: 'Willkommen', html:
-        '<div class="card onb"><h2>Los geht\'s!</h2><p class="muted">Drei kurze Fragen. Wir wählen daraus die Sprache, in der wir dir Deutsch am besten erklären.</p>' +
+        '<div class="card onb"><h2>Los geht\'s!</h2><p class="muted">Ein paar kurze Fragen. Wir wählen daraus die Sprache, in der wir dir Deutsch am besten erklären.</p>' +
         '<h3>1. Sprache der Oberfläche</h3>' + LG.langSwitch() +
         '<h3>2. Deine Muttersprache</h3><select id="wn" data-nt="1" class="wsel">' + opts + '</select>' +
         '<h3>3. Welche weiteren Sprachen sprichst du gut?</h3><div class="kchips" id="wk">' + ALLLANGS.map(function (l) { return chk(l[0], l[1]); }).join('') + '</div>' +
         '<p class="muted" id="wbest" style="margin-top:10px"></p>' +
         '<h3>4. Wie gut kannst du Deutsch?</h3><div class="lvlcards">' +
         lvl('beg', 'Anfänger:in', 'Ich fange bei null an – mit dem Alphabet.', 0) + lvl('mid', 'Mittel', 'Ich kenne Grundlagen – bitte teste mein Niveau.', 1) + lvl('adv', 'Fortgeschritten', 'Ich spreche schon gut – bitte teste mein Niveau.', 2) + '</div>' +
+        '<h3>5. Wie alt bist du?</h3><p class="muted" style="font-size:14px">Wir passen Tempo, Länge der Übungen, Schrift und Sprechgeschwindigkeit an. Es wird nur die Altersgruppe gespeichert.</p><div class="lvlcards">' + ['kid', 'teen', 'adult', 'senior'].map(function (k, i) { var b = LG.learner.BANDS[k]; return '<label class="lvlcard"><input type="radio" name="wa" value="' + k + '"' + (k === 'adult' ? ' checked' : '') + '><span><b data-nt="1">' + b.de + '</b><small>' + b.hint + '</small></span></label>'; }).join('') + '</div>' +
+        '<h3>6. Wie viel Zeit hast du pro Tag?</h3><select id="wmin" class="wsel" data-nt="1"><option value="5">5 Minuten</option><option value="10">10 Minuten</option><option value="20" selected>20 Minuten</option><option value="30">30 Minuten</option></select>' +
         '<div class="row" style="margin-top:16px"><button class="btn" id="wgo">Weiter ›</button></div></div>',
       mount: function (root) {
         function read() { return { nat: LG.$('#wn', root).value, ks: [].slice.call(root.querySelectorAll('#wk input:checked')).map(function (i) { return i.value; }) }; }
@@ -200,6 +202,7 @@
           var r = read(), lv = (root.querySelector('input[name=wl]:checked') || {}).value || 'beg';
           LG.setSetting('native', r.nat); LG.setSetting('known', r.ks); LG.setSetting('helper', '');
           lsSet(onbKey(), true);
+          LG.pg.placementDone || (LG.pg.learner = null); LG.learner.set({ age: (root.querySelector('input[name=wa]:checked') || {}).value || 'adult', goal: 'alltag', min: LG.$('#wmin', root).value || 20, target: 'B1' });
           if (lv === 'beg') { LG.C.applyPlacement(LG.pg, 1); LG.save(true); LG.go('/level/1'); } else LG.go('/placement');
         };
       } });

@@ -46,8 +46,8 @@
   function loadPhotos() {
     if (fetching || !window.fetch || navigator.onLine === false) return;
     var all = Object.keys(WT).map(function (k) { return WT[k]; }).filter(function (t, i, a) { return a.indexOf(t) === i && cache[t] === undefined; });
-    if (!all.length) return; fetching = true;
-    LG.photos(all, 360, function (t, u) { cache[t] = u; }).catch(function () { /* keep symbols */ }).then(function () { fetching = false; saveCache(); hydrate(); });
+    if (!all.length) return; fetching = true; document.body.classList.add('pimg-load');
+    LG.photos(all, 360, function (t, u) { cache[t] = u; }).catch(function () { /* keep symbols */ }).then(function () { fetching = false; document.body.classList.remove('pimg-load'); saveCache(); hydrate(); });
   }
   LG.picInit = function () {
     var root = document.getElementById('root'); if (!root || !window.MutationObserver) return;

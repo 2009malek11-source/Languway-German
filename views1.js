@@ -24,9 +24,11 @@
       '<button class="btn block" type="submit">Log in</button></form><div class="switch">No account yet? <button type="button" data-act="authsw" data-to="signup">Create one</button></div><div class="switch"><a href="#/">Back to home page</a></div></section>' +
       '<section class="auth__pane' + (mode === 'signup' ? ' is-on' : '') + '" id="pane-signup"' + (mode === 'signup' ? '' : ' inert') + '><h2>Create your account</h2><p class="hint">Your name, a username and a password. No e-mail or external account needed.</p>' +
       '<form id="f-signup" novalidate><div class="formerr" id="e-signup" hidden></div><div class="field"><label for="s-name">Name</label><input id="s-name" autocomplete="name" maxlength="60"></div>' +
-      '<div class="field"><label for="s-user">Username</label><input id="s-user" dir="ltr" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20"><small>3–20 characters: a–z, digits, _ - .</small></div>' +
+      '<div class="field"><label for="s-user">Username</label><input id="s-user" dir="ltr" autocomplete="username" autocapitalize="none" spellcheck="false"><small>3–20 characters: a–z, digits, _ - .</small></div>' +
       '<div class="field"><label for="s-pass">Password</label><div class="pw"><input id="s-pass" type="password" dir="ltr" autocomplete="new-password" maxlength="72"><button type="button" data-act="pw" data-t="s-pass" aria-label="إظهار كلمة السر">' + ic('eye') + '</button></div><small>At least 8 characters</small></div>' +
       '<div class="field"><label for="s-pass2">Confirm password</label><input id="s-pass2" type="password" dir="ltr" autocomplete="new-password" maxlength="72"></div>' +
+      '<label class="agree"><input type="checkbox" id="s-agree"><span>I have read the <a href="datenschutz.html" target="_blank" rel="noopener">Privacy Policy</a> and the <a href="nutzungsbedingungen.html" target="_blank" rel="noopener">Terms</a>. I agree that my name, username, a hashed password and my learning progress are stored to provide my account and sync my progress.</span></label>' +
+      '<label class="agree"><input type="checkbox" id="s-age"><span>I am 16 or older, or a parent or guardian agrees and is creating this account.</span></label>' +
       '<button class="btn block" type="submit">Create account</button></form><div class="switch">Already registered? <button type="button" data-act="authsw" data-to="login">Log in</button></div></section></div>' +
       '<div class="auth__band" id="band" aria-hidden="true"><span class="band__edge band__edge--trail"></span><span class="band__edge band__edge--lead"></span><div class="band__inner"><div class="band__page" id="bandpage"><h3 class="welcome__title" id="bandtitle"></h3></div></div></div></div>' +
       '<p class="auth-note">Your account and progress are stored securely online. Passwords are never saved in plain text. You can log in on any device with the same username and password.</p></div>';
@@ -58,9 +60,11 @@
         LG.$('#f-signup').onsubmit = function (e) {
           e.preventDefault(); var n = LG.$('#s-name').value.trim(), u = LG.$('#s-user').value.trim(), p = LG.$('#s-pass').value, p2 = LG.$('#s-pass2').value, b = e.target.querySelector('button[type=submit]');
           if (!n) return show('#e-signup', LG.errText('invalid_name'));
-          if (!/^[A-Za-z0-9_.-]{3,20}$/.test(u)) return show('#e-signup', LG.errText('invalid_username'));
+          if (!(LG.userOk ? LG.userOk(u) : /^[A-Za-z0-9_.-]{3,20}$/.test(u))) return show('#e-signup', LG.errText('invalid_username'));
           if (p.length < 8) return show('#e-signup', LG.errText('invalid_password'));
           if (p !== p2) return show('#e-signup', 'The two passwords do not match.');
+          if (!LG.$('#s-agree').checked) return show('#e-signup', 'Please accept the Privacy Policy and the Terms to create an account.');
+          if (!LG.$('#s-age').checked) return show('#e-signup', 'Please confirm your age or your parent’s or guardian’s consent.');
           b.disabled = true; show('#e-signup', '');
           LG.signup(n, u, p).then(function () { LG.go('/'); }).catch(function (er) { show('#e-signup', LG.errText(er.code, 'ar')); b.disabled = false; });
         };

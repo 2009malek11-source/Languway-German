@@ -72,7 +72,7 @@ Kostenlos, ohne Werbung. Unabhängig und nicht mit dem Goethe-Institut verbunden
 ## 5. Antworten für die Store-Formulare
 - **Kategorie:** Bildung (Education). **Preis:** kostenlos. **Werbung:** nein. **In-App-Käufe:** nein.
 - **Altersfreigabe (IARC/PEGI/USK):** keine Gewalt, keine Sexualität, kein Glücksspiel, keine nutzergenerierten öffentlichen Inhalte → ab 3 / „Everyone“. Datenschutz: nicht für Kinder unter 13 gedacht (siehe datenschutz.html).
-- **Play „Data safety“:** Gesammelt (nur mit Konto): Name/Benutzername, App-Aktivität (Lernstand), Konto-Zugangsdaten. Verschlüsselt bei der Übertragung: ja. Löschung anfordern: ja (in der App unter Konto). Keine Weitergabe an Dritte zu Werbung. Kein Standort, keine Kontakte, keine Fotos.
+- **Play „Data safety“:** Gesammelt (nur mit Konto): Name/Benutzername, App-Aktivität (Lernstand), Konto-Zugangsdaten. Verschlüsselt bei der Übertragung: ja. Löschung anfordern: ja (in der App unter Konto). Anonyme Statistik/Fehlerberichte nur mit Einwilligung (aktuell noch nicht mit einem Server verbunden). Keine Weitergabe an Dritte zu Werbung. Kein Standort, keine Kontakte, keine Fotos.
 - **Apple „App Privacy“:** Kontaktinfos (Name) und Nutzerinhalte/Nutzung (Lernstand) – verknüpft mit dem Nutzer, nicht für Tracking.
 - **Datenschutz-URL:** https://2009malek11-source.github.io/Languway-German/datenschutz.html
 - **Support-URL:** https://2009malek11-source.github.io/Languway-German/support.html
@@ -81,6 +81,7 @@ Kostenlos, ohne Werbung. Unabhängig und nicht mit dem Goethe-Institut verbunden
 - **Grafiken:** Icon 512×512 (icon-512.png); Feature-Grafik 1024×500 aus og-image.png zuschneiden; Screenshots: screenshot-*.png.
 
 ## 6. Vor dem Einreichen prüfen
+0. **Neu (3. Dez. 2026):** Seiten `cookies.html`, `erstattung.html`, `impressum.html`, `daten-loeschen.html`; Einwilligungsdialog (Cookies/Fotos/Statistik), Einwilligungs-Häkchen bei der Registrierung, Datenexport und Kontolöschung in der App. Die Impressum-Seite enthält noch keinen Namen/keine Anschrift – bitte ergänzen.
 1. **Impressum:** Für Deutschland/EU braucht ein Anbieter eine Anbieterkennzeichnung (Name, Anschrift, E-Mail). Ergänze sie auf einer Seite `impressum.html` und verlinke sie im Footer – ich kenne deine Angaben nicht und habe nichts erfunden.
 2. **Support-E-Mail:** Stores verlangen oft eine Kontakt-E-Mail; die Support-Seite nutzt derzeit GitHub-Tickets.
 3. **Lizenzen:** Fotos stammen aus Wikipedia/Wikimedia Commons (freie Lizenzen, Quellenangabe im Bild-Link); die Bilder auf Start/Lektionen sind aus deiner Design-Vorlage zugeschnitten – bestätige, dass du die Rechte daran hast.
