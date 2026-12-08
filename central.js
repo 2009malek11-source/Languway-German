@@ -76,7 +76,11 @@
   function statsOn() { return valid && cfg.stats !== false && LG.settings.stats !== false && !!(LG.consent && LG.consent.allow('stats')); }
   function dev() { return /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 'mobile' : 'desktop'; }
   function browser() { var u = navigator.userAgent; return /Edg\//.test(u) ? 'edge' : /OPR\//.test(u) ? 'opera' : /Firefox\//.test(u) ? 'firefox' : /Chrome\//.test(u) ? 'chrome' : /Safari\//.test(u) ? 'safari' : 'other'; }
-  function base() { var l = LG.learner && LG.learner.get && LG.learner.get(); return { d: dev(), b: browser(), ui: LG.lang ? LG.lang() : '', ab: l ? l.age : '', day: new Date().toISOString().slice(0, 10) }; }
+  function osName() { var u = navigator.userAgent; return /Android/.test(u) ? 'android' : /iPhone|iPad|iPod/.test(u) ? 'ios' : /Windows/.test(u) ? 'windows' : /Mac OS/.test(u) ? 'macos' : /CrOS/.test(u) ? 'chromeos' : /Linux/.test(u) ? 'linux' : 'other'; }
+  function scr() { var w = window.innerWidth || 1024; return w < 400 ? 'xs' : w < 600 ? 's' : w < 1000 ? 'm' : w < 1400 ? 'l' : 'xl'; }
+  function pwa() { try { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone ? 'yes' : 'no'; } catch (e) { return 'no'; } }
+  function net() { try { return (navigator.connection && navigator.connection.effectiveType) || ''; } catch (e) { return ''; } }
+  function base() { var l = LG.learner && LG.learner.get && LG.learner.get(); return { d: dev(), b: browser(), os: osName(), scr: scr(), pwa: pwa(), net: net(), v: 'german', ui: LG.lang ? LG.lang() : '', ab: l ? l.age : '', day: new Date().toISOString().slice(0, 10) }; }
   var timer = 0, sentErr = {}, errCount = 0;
   C.track = function (name, props) {
     var ev = Object.assign(base(), { n: String(name).slice(0, 40) }, props || {});
