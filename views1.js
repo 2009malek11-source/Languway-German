@@ -19,12 +19,12 @@
       '<div class="auth__brand"><img src="logo-mark.png" alt="Languway German"><div><h1>Languway German</h1><p class="sub">Learn German from zero to C2.</p></div></div>' +
       '<div class="auth__panes">' +
       '<section class="auth__pane' + (mode === 'login' ? ' is-on' : '') + '" id="pane-login"' + (mode === 'login' ? '' : ' inert') + '><h2>Log in</h2><p class="hint">Enter your username and password. Your progress is saved to your account, so you can continue on any device.</p>' +
-      '<form id="f-login" novalidate><div class="formerr" id="e-login" hidden></div><div class="field"><label for="l-user">Username</label><input id="l-user" dir="ltr" autocomplete="username" autocapitalize="none" spellcheck="false" value="' + esc(last) + '"></div>' +
+      '<form id="f-login" novalidate><div class="formerr" id="e-login" hidden></div><div class="field"><label for="l-user">E-mail</label><input id="l-user" type="email" maxlength="190" dir="ltr" autocomplete="email" autocapitalize="none" spellcheck="false" value="' + esc(last) + '"></div>' +
       '<div class="field"><label for="l-pass">Password</label><div class="pw"><input id="l-pass" type="password" dir="ltr" autocomplete="current-password"><button type="button" data-act="pw" data-t="l-pass" aria-label="Show password">' + ic('eye') + '</button></div></div>' +
-      '<button class="btn block" type="submit">Log in</button></form><div class="switch">No account yet? <button type="button" data-act="authsw" data-to="signup">Create one</button></div><div class="switch"><a href="#/">Back to home page</a></div></section>' +
-      '<section class="auth__pane' + (mode === 'signup' ? ' is-on' : '') + '" id="pane-signup"' + (mode === 'signup' ? '' : ' inert') + '><h2>Create your account</h2><p class="hint">Your name, a username and a password. No e-mail or external account needed.</p>' +
+      '<button class="btn block" type="submit">Log in</button><div class="switch"><button type="button" id="b-forgot">Forgot your password?</button></div></form><div class="switch">No account yet? <button type="button" data-act="authsw" data-to="signup">Create one</button></div><div class="switch"><a href="#/">Back to home page</a></div></section>' +
+      '<section class="auth__pane' + (mode === 'signup' ? ' is-on' : '') + '" id="pane-signup"' + (mode === 'signup' ? '' : ' inert') + '><h2>Create your account</h2><p class="hint">Your name, your e-mail and a password.</p>' +
       '<form id="f-signup" novalidate><div class="formerr" id="e-signup" hidden></div><div class="field"><label for="s-name">Name</label><input id="s-name" autocomplete="name" maxlength="60"></div>' +
-      '<div class="field"><label for="s-user">Username</label><input id="s-user" dir="ltr" autocomplete="username" autocapitalize="none" spellcheck="false"><small>3–20 characters: a–z, digits, _ - .</small></div>' +
+      '<div class="field"><label for="s-user">E-mail</label><input id="s-user" type="email" maxlength="190" dir="ltr" autocomplete="email" autocapitalize="none" spellcheck="false"><small>We send a confirmation link to this e-mail. One LANGUWAY ID works on all LANGUWAY sites.</small></div>' +
       '<div class="field"><label for="s-pass">Password</label><div class="pw"><input id="s-pass" type="password" dir="ltr" autocomplete="new-password" maxlength="72"><button type="button" data-act="pw" data-t="s-pass" aria-label="إظهار كلمة السر">' + ic('eye') + '</button></div><small>At least 8 characters</small></div>' +
       '<div class="field"><label for="s-pass2">Confirm password</label><input id="s-pass2" type="password" dir="ltr" autocomplete="new-password" maxlength="72"></div>' +
       '<label class="agree"><input type="checkbox" id="s-agree"><span>I have read the <a href="datenschutz.html" target="_blank" rel="noopener">Privacy Policy</a> and the <a href="nutzungsbedingungen.html" target="_blank" rel="noopener">Terms</a>. I agree that my name, username, a hashed password and my learning progress are stored to provide my account and sync my progress.</span></label>' +
@@ -53,9 +53,15 @@
         LG.act.pw = function (t) { var i = LG.$('#' + t.dataset.t); i.type = i.type === 'password' ? 'text' : 'password'; };
         LG.$('#f-login').onsubmit = function (e) {
           e.preventDefault(); var u = LG.$('#l-user').value.trim(), p = LG.$('#l-pass').value, b = e.target.querySelector('button[type=submit]');
-          if (!u || !p) return show('#e-login', 'Please enter your username and password.');
+          if (!u || !p) return show('#e-login', 'Please enter your e-mail and password.');
           b.disabled = true; show('#e-login', '');
           LG.login(u, p).then(function () { LG.go('/'); }).catch(function (er) { show('#e-login', LG.errText(er.code)); b.disabled = false; });
+        };
+        LG.$('#b-forgot').onclick = function () {
+          var u = LG.$('#l-user').value.trim();
+          if (!(LG.userOk && LG.userOk(u))) return show('#e-login', 'Type your e-mail address above first.');
+          if (!LG.central || !LG.central.recover) return show('#e-login', LG.errText('network'));
+          LG.central.recover(u).then(function () { show('#e-login', 'If this e-mail has an account, a reset link is on its way.'); }).catch(function (er) { show('#e-login', LG.errText(er && er.code)); });
         };
         LG.$('#f-signup').onsubmit = function (e) {
           e.preventDefault(); var n = LG.$('#s-name').value.trim(), u = LG.$('#s-user').value.trim(), p = LG.$('#s-pass').value, p2 = LG.$('#s-pass2').value, b = e.target.querySelector('button[type=submit]');

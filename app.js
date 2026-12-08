@@ -101,7 +101,7 @@
   function hex(u8) { return Array.prototype.map.call(u8, function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }
   LG.sha256hex = function (str) { return hex(sha256(utf8(str))); };
   /* ---------- messages (account screens are in English) ---------- */
-  var MSG = { bad_credentials: 'Incorrect username or password.', username_taken: 'This username is already taken. Please choose another one.', invalid_name: 'Please enter your name (up to 60 characters).', invalid_username: 'Username: 3–20 characters, letters a–z, digits, "_", "-" or ".".', invalid_password: 'The password must be 8–72 characters long.', locked: 'Too many wrong attempts. Please wait a few minutes and try again.', busy: 'Too many new accounts right now. Please try again later.', weak_password: 'This password is too easy to guess. Please choose a less common one that does not contain your username.', rate_limited: 'Too many requests from your connection. Please wait a minute and try again.', network: 'No internet connection. Please check your connection and try again.', session: 'Your session has expired. Please log in again.', server_error: 'Something went wrong. Please try again.' };
+  var MSG = { bad_login: 'Incorrect e-mail or password.', verify_email: 'We sent a confirmation link to your e-mail. Open it, then come back and log in.', bad_credentials: 'Incorrect e-mail or password.', username_taken: 'This e-mail already has an account. Sign in instead.', invalid_name: 'Please enter your name (up to 60 characters).', invalid_username: 'Please enter a valid e-mail address.', invalid_password: 'The password must be 8–72 characters long.', locked: 'Too many wrong attempts. Please wait a few minutes and try again.', busy: 'Too many new accounts right now. Please try again later.', weak_password: 'This password is too easy to guess. Please choose a less common one that does not contain your username.', rate_limited: 'Too many requests from your connection. Please wait a minute and try again.', network: 'No internet connection. Please check your connection and try again.', session: 'Your session has expired. Please log in again.', server_error: 'Something went wrong. Please try again.' };
   LG.errText = function (code) { return MSG[code] || MSG.server_error; };
 
   /* ---------- progress: local storage (no server) ---------- */
@@ -171,7 +171,7 @@
   LG.signup = function (name, username, password) {
     name = String(name || '').trim(); username = String(username || '').trim().toLowerCase();
     if (!name || name.length > 60) return Promise.reject(err('invalid_name'));
-    if (!/^[a-z0-9_.-]{3,20}$/.test(username)) return Promise.reject(err('invalid_username'));
+    if (!(LG.userOk ? LG.userOk(username) : /^[a-z0-9_.-]{3,20}$/.test(username))) return Promise.reject(err('invalid_username'));
     if (password.length < 8 || password.length > 72) return Promise.reject(err('invalid_password'));
     return LG.rpc('german_signup', { p_name: name, p_user: username, p_pass: password }).then(function (r) { ok(r); lsDel('lg.pg.' + username); startSession(r, r.token); });
   };
