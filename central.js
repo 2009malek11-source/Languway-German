@@ -49,7 +49,7 @@
     });
   }
   function signup(name, email, pass) {
-    return call('/auth/v1/signup', { body: { email: email, password: pass, data: { name: name, site: cfg.siteId } } }).then(function (r) {
+    return call('/auth/v1/signup', { body: { email: email, password: pass, data: { name: name, site: cfg.siteId, consent_version: 'draft-1', consent_at: new Date().toISOString() } } }).then(function (r) {
       if (!r.ok) throw authErr(r);
       if (!r.json || !r.json.access_token) throw err('verify_email'); /* e-mail confirmation required: the person must click the link first */
       var s = setSess(r.json, email, name); return { ok: true, name: name, username: email, token: s.access, progress: {} };
@@ -107,7 +107,20 @@
   document.addEventListener('securitypolicyviolation', function (e) { if (valid && String(e.blockedURI).indexOf(cfg.url) === 0 && window.console) console.warn('Languway: add ' + cfg.url + ' to connect-src in the Content-Security-Policy of index.html to enable the central connection.'); });
   /* what is measured: sections opened, lesson steps and tests finished (no names, no content) */
   var oRender = LG.render; if (oRender) LG.render = function (view, name) { C.track('view', { s: name }); return oRender.apply(this, arguments); };
-  var oMark = LG.markStep; if (oMark) LG.markStep = function (n, step) { C.track('step', { s: step, lv: n }); return oMark.apply(this, arguments); };
+  var oMark = LG.markStep; if (oMark) LG.markStep = function (n, step) { C.track('step', { s: step, lv: n }); C.track('lesson_done', { id: 'L' + n + '-' + step }); return oMark.apply(this, arguments); };
+  /* lesson opened (route #/level/N) and quiz results: only the lesson id and the percentage, never answers */
+  var oRender2 = LG.render; if (oRender2) LG.render = function (view, name) { if ((name === 'level' || name === 'lesson') && LG.curRoute && LG.curRoute.params && +LG.curRoute.params[0] > 0) C.track('lesson_open', { id: 'L' + (+LG.curRoute.params[0]) }); return oRender2.apply(this, arguments); };
+  var oQuiz = LG.quiz; if (oQuiz) LG.quiz = function (cfg) { if (cfg && cfg.onDone) { var od = cfg.onDone; cfg.onDone = function (res) { try { var m = /#\/level\/(\d+)/.exec(location.hash || ''); C.track('quiz_done', { id: m ? 'L' + m[1] : 'other', sc: res && res.pct, tg: 100 }); } catch (e) { /* ignore */ } return od.apply(this, arguments); }; } return oQuiz.apply(this, arguments); };
+  /* session heartbeat: start + a ping every minute while the page is visible (needs the statistics consent) */
+  var SID = ''; try { SID = sessionStorage.getItem('lg.sid') || ''; if (!SID) { SID = Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(12)), function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); sessionStorage.setItem('lg.sid', SID); } } catch (e) { SID = ''; }
+  function beat() {
+    if (!SID || !statsOn() || document.visibilityState === 'hidden') return;
+    var b = base(), i = { d: b.d, b: b.b, os: b.os, scr: b.scr, w: window.innerWidth, h: window.innerHeight, dl: (navigator.language || '').slice(0, 10), pwa: b.pwa, net: b.net, ui: b.ui, v: 'german' };
+    try { if (navigator.connection && navigator.connection.rtt != null) i.rtt = navigator.connection.rtt; var nv = performance.getEntriesByType('navigation')[0]; if (nv && nv.loadEventEnd) { i.load = Math.round(nv.loadEventEnd); i.ttfb = Math.round(nv.responseStart); } } catch (e) { /* ignore */ }
+    var se = sess(), tok = se && se.exp > Date.now() ? se.access : null;
+    rpc('central_session', { p_site: cfg.siteId, p_sid: SID, p_info: i }, tok).catch(function () { /* never break the app */ });
+  }
+  setTimeout(beat, 2500); setInterval(beat, 60000);
 
   /* ---------- Web Push (needs auth, a VAPID key and the central edge function; asks for permission first) ---------- */
   function b64(s) { var p = '='.repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')), o = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) o[i] = r.charCodeAt(i); return o; }
