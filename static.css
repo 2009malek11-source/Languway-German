@@ -5,3 +5,4 @@ h2{font-size:22px;margin:1.8em 0 .4em;color:#FFD35C}h3{font-size:18px;margin:1.2
 .btn{display:inline-block;background:linear-gradient(180deg,#FFD35C,#E09A00);color:#1B1400;font-weight:700;padding:12px 22px;border-radius:14px;text-decoration:none}
 .card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:16px 18px;margin:12px 0}table{width:100%;border-collapse:collapse;font-size:15px}td,th{border-bottom:1px solid rgba(255,255,255,.12);padding:8px 6px;text-align:start;vertical-align:top}
 footer{margin-top:40px;font-size:13px;color:#9AA6D6;border-top:1px solid rgba(255,255,255,.12);padding-top:14px}.muted{color:#9AA6D6}
+@media(max-width:520px){table{display:block;max-width:100%;overflow-x:auto}}
